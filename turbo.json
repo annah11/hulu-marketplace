@@ -1,25 +1,87 @@
 {
   "$schema": "https://turborepo.com/schema.json",
   "ui": "stream",
-  "globalDependencies": [".env"],
-  "globalEnv": ["NODE_ENV", "DATABASE_URL", "DIRECT_DATABASE_URL", "NEXT_PUBLIC_API_URL", "NEXT_PUBLIC_SITE_URL"],
+  "globalDependencies": [
+    ".env"
+  ],
+  "globalEnv": [
+    "NODE_ENV",
+    "DATABASE_URL",
+    "DIRECT_DATABASE_URL",
+    "NEXT_PUBLIC_API_URL",
+    "NEXT_PUBLIC_SITE_URL"
+  ],
   "globalPassThroughEnv": [
-    "PORT", "API_PUBLIC_URL", "WEB_APP_URL", "CORS_ORIGINS", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET",
-    "CHAPA_SECRET_KEY", "CHAPA_WEBHOOK_SECRET", "CHAPA_BASE_URL", "STORAGE_DRIVER", "SUPABASE_URL",
-    "SUPABASE_SERVICE_ROLE_KEY", "SUPABASE_STORAGE_BUCKET", "UPLOAD_DIR", "LOG_LEVEL", "TELEGRAM_BOT_TOKEN",
-    "MNALESH_API_URL", "CRON_SECRET", "SEED_ADMIN_EMAIL", "SEED_ADMIN_PASSWORD", "TEST_DATABASE_URL",
-    "SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASS", "MAIL_FROM", "ORDER_PAYMENT_TTL_MINUTES",
-    "TRUST_PROXY", "E2E_BASE_URL", "CI", "SEED_DEMO"
+    "PORT",
+    "API_PUBLIC_URL",
+    "WEB_APP_URL",
+    "CORS_ORIGINS",
+    "JWT_ACCESS_SECRET",
+    "JWT_REFRESH_SECRET",
+    "CHAPA_SECRET_KEY",
+    "CHAPA_WEBHOOK_SECRET",
+    "CHAPA_BASE_URL",
+    "STORAGE_DRIVER",
+    "SUPABASE_URL",
+    "SUPABASE_SERVICE_ROLE_KEY",
+    "SUPABASE_STORAGE_BUCKET",
+    "UPLOAD_DIR",
+    "LOG_LEVEL",
+    "TELEGRAM_BOT_TOKEN",
+    "MNALESH_API_URL",
+    "CRON_SECRET",
+    "SEED_ADMIN_EMAIL",
+    "SEED_ADMIN_PASSWORD",
+    "TEST_DATABASE_URL",
+    "SMTP_HOST",
+    "SMTP_PORT",
+    "SMTP_USER",
+    "SMTP_PASS",
+    "MAIL_FROM",
+    "ORDER_PAYMENT_TTL_MINUTES",
+    "TRUST_PROXY",
+    "E2E_BASE_URL",
+    "CI",
+    "SEED_DEMO",
+    "E2E_DATABASE_URL",
+    "NEXT_DIST_DIR",
+    "CHAPA_STUB_PORT",
+    "CHAPA_STUB_WEBHOOK_URL"
   ],
   "tasks": {
     "build": {
-      "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "dist/**", "!.next/cache/**"]
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
+      "outputs": [
+        ".next/**",
+        "dist/**",
+        "!.next/cache/**"
+      ]
     },
-    "lint": { "dependsOn": ["^build"] },
-    "check-types": { "dependsOn": ["^build"] },
-    "test": { "dependsOn": ["^build"], "cache": false },
-    "dev": { "cache": false, "persistent": true }
+    "lint": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "check-types": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
   }
 }

@@ -46,3 +46,5 @@ test-results/
 .env.*
 !.env.example
 uploads-test/
+uploads-e2e/
+.next-e2e/

@@ -63,6 +63,10 @@
         "!.next/cache/**"
       ]
     },
+    "@mnalesh/database#build": {
+      "outputs": [],
+      "cache": false
+    },
     "lint": {
       "dependsOn": [
         "^build"

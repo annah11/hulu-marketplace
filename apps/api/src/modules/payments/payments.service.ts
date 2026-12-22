@@ -181,6 +181,8 @@ export async function handleWebhook(rawBody: Buffer | undefined, body: unknown, 
 
   if (signatureValid === false) {
     await logEvent({ txRef, source: "WEBHOOK", eventType, signatureValid: false, payload, outcome: "rejected_signature" });
+    // Not linked to a payment (anyone can post here), so surface it in the logs for operators.
+    logger.warn({ txRef }, "Rejected Chapa webhook: invalid signature");
     return { status: 401, body: { received: false, error: "Invalid signature" } };
   }
 

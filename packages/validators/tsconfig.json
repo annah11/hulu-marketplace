@@ -1,5 +1,5 @@
 {
   "extends": "@mnalesh/typescript-config/base.json",
   "compilerOptions": { "noEmit": true, "module": "ESNext", "moduleResolution": "Bundler" },
-  "include": ["src/**/*.ts"]
+  "include": ["src/**/*.ts", "tests/**/*.ts"]
 }

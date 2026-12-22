@@ -215,34 +215,34 @@ model Category {
 }
 
 model Product {
-  id                  String        @id @default(cuid())
-  sellerId            String
-  categoryId          String
-  slug                String        @unique
-  name                String
-  nameAm              String?
-  description         String
-  descriptionAm       String?
-  priceCents          Int
-  compareAtPriceCents Int?
-  currency            String        @default("ETB")
-  stock               Int           @default(0)
-  sku                 String?
-  status              ProductStatus @default(ACTIVE)
+  id                   String        @id @default(cuid())
+  sellerId             String
+  categoryId           String
+  slug                 String        @unique
+  name                 String
+  nameAm               String?
+  description          String
+  descriptionAm        String?
+  priceCents           Int
+  compareAtPriceCents  Int?
+  currency             String        @default("ETB")
+  stock                Int           @default(0)
+  sku                  String?
+  status               ProductStatus @default(ACTIVE)
   /// Seller-supplied search keywords (any language).
-  keywords            String[]      @default([])
+  keywords             String[]      @default([])
   /// Alternative spellings / transliterations supplied by the seller or admin.
-  searchAliases       String[]      @default([])
+  searchAliases        String[]      @default([])
   /// Derived by the search indexer: normalised + transliterated text of all searchable fields.
-  normalizedSearchText String       @default("")
-  ratingAverage       Float         @default(0)
-  ratingCount         Int           @default(0)
-  salesCount          Int           @default(0)
+  normalizedSearchText String        @default("")
+  ratingAverage        Float         @default(0)
+  ratingCount          Int           @default(0)
+  salesCount           Int           @default(0)
   /// Set by an admin when a product is removed by moderation.
-  moderationNote      String?
-  deletedAt           DateTime?
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
+  moderationNote       String?
+  deletedAt            DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
 
   seller         SellerProfile   @relation(fields: [sellerId], references: [id], onDelete: Restrict)
   category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
@@ -410,6 +410,11 @@ model Payment {
   verifiedAt        DateTime?
   refundedAt        DateTime?
   refundReference   String?
+  /// Cumulative amount refunded through Chapa (partial refunds supported).
+  refundedCents     Int             @default(0)
+  /// Set when money was received that must be returned (paid after the order was cancelled/expired,
+  /// duplicate payment for an already-paid order, or items cancelled after payment).
+  requiresRefund    Boolean         @default(false)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @updatedAt
 
@@ -418,6 +423,7 @@ model Payment {
 
   @@index([orderId, status])
   @@index([status, createdAt])
+  @@index([requiresRefund])
 }
 
 model PaymentEvent {

@@ -297,6 +297,29 @@ describe("cancellation & expiry", () => {
     expect((await orderOf(order.id)).status).toBe("PAID");
   });
 
+  it("verifies pending payments before a buyer cancels, so a just-paid order is not cancelled", async () => {
+    const product = await createProduct(seller, categoryId, { stock: 5 });
+    const order = await checkoutWith(buyer, product.id);
+    await api().post("/api/v1/payments/initialize").set(auth(buyer)).send({ orderId: order.id });
+    gateway.settle(gateway.lastTxRef(), { status: "success" }); // paid on Chapa, webhook not delivered yet
+    const res = await api().post(`/api/v1/orders/${order.id}/cancel`).set(auth(buyer)).send({});
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe("ORDER_NOT_CANCELLABLE");
+    expect((await orderOf(order.id)).status).toBe("PAID");
+    expect(await stockOf(product.id)).toBe(4);
+  });
+
+  it("does not cancel when the payment provider cannot be reached", async () => {
+    const product = await createProduct(seller, categoryId);
+    const order = await checkoutWith(buyer, product.id);
+    await api().post("/api/v1/payments/initialize").set(auth(buyer)).send({ orderId: order.id });
+    gateway.failVerify = true;
+    const res = await api().post(`/api/v1/orders/${order.id}/cancel`).set(auth(buyer)).send({});
+    gateway.failVerify = false;
+    expect(res.status).toBeGreaterThanOrEqual(500);
+    expect((await orderOf(order.id)).status).toBe("PENDING_PAYMENT");
+  });
+
   it("flags payments that arrive after cancellation for refund", async () => {
     const product = await createProduct(seller, categoryId);
     const order = await checkoutWith(buyer, product.id);

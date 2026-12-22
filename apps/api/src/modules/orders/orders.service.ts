@@ -211,9 +211,26 @@ export async function getBuyerOrder(userId: string, orderId: string) {
 }
 
 /** Buyers can cancel only before paying; paid orders are refunded by an administrator. */
-export async function cancelByBuyer(userId: string, orderId: string, reason?: string) {
-  const order = await db.order.findFirst({ where: { id: orderId, buyerId: userId } });
-  if (!order) throw notFound("Order");
+/**
+ * Buyer cancels an unpaid order. Pending payments are verified with Chapa first, so a buyer who
+ * paid moments ago (webhook not yet received) gets a "paid" order instead of a cancellation. If
+ * the provider cannot be reached the error propagates and nothing is cancelled.
+ */
+export async function cancelByBuyer(
+  userId: string,
+  orderId: string,
+  reason: string | undefined,
+  verifyPending: (txRef: string) => Promise<unknown>,
+) {
+  const existing = await db.order.findFirst({
+    where: { id: orderId, buyerId: userId },
+    include: { payments: { where: { status: "PENDING" }, select: { txRef: true } } },
+  });
+  if (!existing) throw notFound("Order");
+  if (existing.status === "PENDING_PAYMENT") {
+    for (const payment of existing.payments) await verifyPending(payment.txRef);
+  }
+  const order = await db.order.findUniqueOrThrow({ where: { id: orderId } });
   if (order.status !== "PENDING_PAYMENT") {
     throw unprocessable("Only unpaid orders can be cancelled. Contact support for a refund.", "ORDER_NOT_CANCELLABLE");
   }

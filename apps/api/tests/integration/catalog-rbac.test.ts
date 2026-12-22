@@ -150,6 +150,21 @@ describe("product management", () => {
 });
 
 describe("catalogue & multilingual search API", () => {
+  it("category counts include subcategories, matching what browsing a parent returns", async () => {
+    const admin = await createAdmin();
+    const seller = await createSeller(admin);
+    const parent = await createCategory("fashion-test");
+    const child = await createCategory("kemis-test", { parentId: parent.id });
+    await createProduct(seller, child.id, { name: "Habesha Kemis Test" });
+    await createProduct(seller, parent.id, { name: "Plain Scarf Test" });
+
+    const cats = (await api().get("/api/v1/categories")).body.data as { slug: string; productCount: number }[];
+    expect(cats.find((c) => c.slug === "fashion-test")!.productCount).toBe(2);
+    expect(cats.find((c) => c.slug === "kemis-test")!.productCount).toBe(1);
+    const browse = await api().get("/api/v1/products?category=fashion-test");
+    expect(browse.body.meta.total).toBe(2);
+  });
+
   it("lists, filters by category/price, sorts and paginates", async () => {
     const admin = await createAdmin();
     const seller = await createSeller(admin);

@@ -15,7 +15,16 @@ export async function listCategories({ includeInactive = false } = {}) {
       },
     },
   });
-  return categories.map(({ _count, ...c }) => ({ ...c, productCount: _count.products }));
+  // Browsing a parent includes its subcategories (categoryTreeIds), so its count must too.
+  const direct = new Map(categories.map((c) => [c.id, c._count.products]));
+  const children = new Map<string, string[]>();
+  for (const c of categories) if (c.parentId) children.set(c.parentId, [...(children.get(c.parentId) ?? []), c.id]);
+  const total = (id: string, seen = new Set<string>()): number => {
+    if (seen.has(id)) return 0; // defensive: a cycle must not loop forever
+    seen.add(id);
+    return (direct.get(id) ?? 0) + (children.get(id) ?? []).reduce((sum, child) => sum + total(child, seen), 0);
+  };
+  return categories.map(({ _count: _c, ...c }) => ({ ...c, productCount: total(c.id) }));
 }
 
 /** Category plus all descendant ids, so browsing a parent includes its subcategories. */

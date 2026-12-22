@@ -15,6 +15,7 @@ import { created, ok, param, parseBody, parseQuery } from "../../common/http";
 import { authenticate, currentUser } from "../../middleware/auth";
 import * as cart from "../cart/cart.service";
 import { productCardInclude, toProductCard } from "../search/search.service";
+import { processVerification } from "../payments/payments.service";
 import * as orders from "./orders.service";
 
 // ─── Cart ───────────────────────────────────────────────────────────────────
@@ -58,7 +59,7 @@ ordersRouter.get("/:id", async (req, res) => ok(res, await orders.getBuyerOrder(
 
 ordersRouter.post("/:id/cancel", async (req, res) => {
   const { reason } = parseBody(cancelOrderSchema, req);
-  ok(res, await orders.cancelByBuyer(currentUser(req).id, param(req, "id"), reason));
+  ok(res, await orders.cancelByBuyer(currentUser(req).id, param(req, "id"), reason, (txRef) => processVerification(txRef, "VERIFY")));
 });
 
 ordersRouter.post("/:id/confirm-delivery", async (req, res) => {

@@ -1,30 +1,33 @@
 {
-  "name": "@repo/database",
-  "version": "0.1.0",
+  "name": "@mnalesh/database",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/client.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "postinstall": "prisma generate",
-    "build": "prisma generate && tsc -p tsconfig.json",
-    "check-types": "prisma generate && tsc --noEmit",
-    "lint": "eslint . --max-warnings 0",
     "generate": "prisma generate",
-    "db:push": "prisma db push",
-    "migrate:dev": "prisma migrate dev",
-    "studio": "prisma studio"
+    "build": "prisma generate",
+    "check-types": "tsc --noEmit",
+    "lint": "eslint . --max-warnings 0",
+    "migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
+    "migrate:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
+    "migrate:reset": "dotenv -e ../../.env -- prisma migrate reset --force",
+    "migrate:status": "dotenv -e ../../.env -- prisma migrate status",
+    "studio": "dotenv -e ../../.env -- prisma studio"
   },
   "dependencies": {
-    "@prisma/client": "^6.8.2"
+    "@prisma/client": "6.19.3"
   },
   "devDependencies": {
-    "@repo/eslint-config": "*",
-    "@repo/typescript-config": "*",
+    "@mnalesh/eslint-config": "*",
+    "@mnalesh/typescript-config": "*",
     "@types/node": "^22.15.3",
+    "dotenv-cli": "^8.0.0",
     "eslint": "^9.39.1",
-    "prisma": "^6.8.2",
+    "prisma": "6.19.3",
     "typescript": "5.9.2"
   }
 }

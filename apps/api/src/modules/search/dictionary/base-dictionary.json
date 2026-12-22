@@ -1,0 +1,750 @@
+{
+  "$comment": "Mnalesh search vocabulary. Each group lists words that mean the same thing in English, Amharic (ፊደል) and common Latin spellings of Amharic. Transliterations of Amharic terms are computed automatically, so Latin variants only need listing when people spell them unusually. Add groups freely; admins can also add synonyms at runtime (Admin → Search vocabulary). `blockLatin` lists auto-generated Latin keys that are also everyday English words (e.g. ሴት → \"set\"); Latin queries with these keys do not trigger the group.",
+  "groups": [
+    {
+      "concept": "shoe",
+      "terms": [
+        "shoe",
+        "shoes",
+        "sneaker",
+        "sneakers",
+        "boot",
+        "boots",
+        "sandal",
+        "sandals",
+        "footwear",
+        "heels",
+        "ጫማ",
+        "chama",
+        "chamma",
+        "chamaa"
+      ]
+    },
+    {
+      "concept": "clothing",
+      "terms": [
+        "clothes",
+        "clothing",
+        "apparel",
+        "garment",
+        "fashion",
+        "ልብስ",
+        "libs",
+        "libis"
+      ]
+    },
+    {
+      "concept": "dress",
+      "terms": [
+        "dress",
+        "dresses",
+        "gown",
+        "ቀሚስ",
+        "kemis",
+        "qemis",
+        "kamis"
+      ]
+    },
+    {
+      "concept": "habesha-dress",
+      "terms": [
+        "habesha kemis",
+        "traditional dress",
+        "የሀበሻ ቀሚስ",
+        "ሀበሻ ቀሚስ",
+        "habesha qemis"
+      ]
+    },
+    {
+      "concept": "scarf",
+      "terms": [
+        "scarf",
+        "shawl",
+        "netela",
+        "ነጠላ",
+        "gabi",
+        "ጋቢ",
+        "kuta",
+        "ኩታ"
+      ]
+    },
+    {
+      "concept": "shirt",
+      "terms": [
+        "shirt",
+        "shirts",
+        "blouse",
+        "tshirt",
+        "ሸሚዝ",
+        "shemiz",
+        "shamiz"
+      ]
+    },
+    {
+      "concept": "trousers",
+      "terms": [
+        "trousers",
+        "pants",
+        "jeans",
+        "ሱሪ",
+        "suri"
+      ]
+    },
+    {
+      "concept": "jacket",
+      "terms": [
+        "jacket",
+        "coat",
+        "hoodie",
+        "ጃኬት",
+        "jaket"
+      ]
+    },
+    {
+      "concept": "hat",
+      "terms": [
+        "hat",
+        "cap",
+        "beanie",
+        "ኮፍያ",
+        "kofya",
+        "kofia"
+      ]
+    },
+    {
+      "concept": "socks",
+      "terms": [
+        "socks",
+        "sock",
+        "ካልሲ",
+        "kalsi",
+        "kalsy"
+      ]
+    },
+    {
+      "concept": "bag",
+      "terms": [
+        "bag",
+        "bags",
+        "handbag",
+        "purse",
+        "backpack",
+        "ቦርሳ",
+        "borsa",
+        "bursa"
+      ]
+    },
+    {
+      "concept": "jewelry",
+      "terms": [
+        "jewelry",
+        "jewellery",
+        "jewel",
+        "ጌጣጌጥ",
+        "getaget",
+        "ornament"
+      ]
+    },
+    {
+      "concept": "necklace",
+      "terms": [
+        "necklace",
+        "pendant",
+        "chain",
+        "ሐብል",
+        "habel",
+        "hablu"
+      ]
+    },
+    {
+      "concept": "ring",
+      "terms": [
+        "ring",
+        "rings",
+        "ቀለበት",
+        "kelebet",
+        "qelebet"
+      ]
+    },
+    {
+      "concept": "earrings",
+      "terms": [
+        "earrings",
+        "earring",
+        "ጉትቻ",
+        "gutcha"
+      ]
+    },
+    {
+      "concept": "watch",
+      "terms": [
+        "watch",
+        "watches",
+        "clock",
+        "ሰዓት",
+        "se'at"
+      ],
+      "blockLatin": [
+        "seat"
+      ]
+    },
+    {
+      "concept": "gold",
+      "terms": [
+        "gold",
+        "golden",
+        "ወርቅ",
+        "werk"
+      ],
+      "blockLatin": [
+        "werk"
+      ]
+    },
+    {
+      "concept": "leather",
+      "terms": [
+        "leather",
+        "ቆዳ",
+        "koda",
+        "qoda"
+      ]
+    },
+    {
+      "concept": "cotton",
+      "terms": [
+        "cotton",
+        "ጥጥ",
+        "tibeb",
+        "ጥበብ"
+      ],
+      "blockLatin": [
+        "tit"
+      ]
+    },
+    {
+      "concept": "coffee",
+      "terms": [
+        "coffee",
+        "beans",
+        "arabica",
+        "ቡና",
+        "buna",
+        "bunna"
+      ]
+    },
+    {
+      "concept": "jebena",
+      "terms": [
+        "jebena",
+        "coffee pot",
+        "ጀበና",
+        "jabana"
+      ]
+    },
+    {
+      "concept": "cup",
+      "terms": [
+        "cup",
+        "cups",
+        "mug",
+        "ስኒ",
+        "sini",
+        "cini"
+      ]
+    },
+    {
+      "concept": "tea",
+      "terms": [
+        "tea",
+        "ሻይ",
+        "shay",
+        "shai",
+        "chai"
+      ]
+    },
+    {
+      "concept": "honey",
+      "terms": [
+        "honey",
+        "ማር",
+        "mar",
+        "mare"
+      ],
+      "blockLatin": [
+        "mar"
+      ]
+    },
+    {
+      "concept": "butter",
+      "terms": [
+        "butter",
+        "ghee",
+        "ቅቤ",
+        "kibe",
+        "qibe",
+        "kibbe"
+      ]
+    },
+    {
+      "concept": "teff",
+      "terms": [
+        "teff",
+        "tef",
+        "ጤፍ",
+        "tieff"
+      ]
+    },
+    {
+      "concept": "injera",
+      "terms": [
+        "injera",
+        "enjera",
+        "እንጀራ",
+        "ingera"
+      ]
+    },
+    {
+      "concept": "spice",
+      "terms": [
+        "spice",
+        "spices",
+        "chili",
+        "pepper",
+        "seasoning",
+        "በርበሬ",
+        "berbere",
+        "barbare",
+        "ሚጥሚጣ",
+        "mitmita",
+        "ቅመም",
+        "kimem",
+        "qimem"
+      ]
+    },
+    {
+      "concept": "shiro",
+      "terms": [
+        "shiro",
+        "chickpea powder",
+        "ሽሮ",
+        "shuro"
+      ]
+    },
+    {
+      "concept": "lentils",
+      "terms": [
+        "lentils",
+        "lentil",
+        "ምስር",
+        "misir",
+        "missir"
+      ]
+    },
+    {
+      "concept": "bread",
+      "terms": [
+        "bread",
+        "ዳቦ",
+        "dabo",
+        "dabbo"
+      ]
+    },
+    {
+      "concept": "meat",
+      "terms": [
+        "meat",
+        "beef",
+        "ስጋ",
+        "siga",
+        "sega"
+      ]
+    },
+    {
+      "concept": "oil",
+      "terms": [
+        "oil",
+        "cooking oil",
+        "ዘይት",
+        "zeyt",
+        "zeit"
+      ]
+    },
+    {
+      "concept": "sugar",
+      "terms": [
+        "sugar",
+        "ስኳር",
+        "skuar",
+        "sukar"
+      ]
+    },
+    {
+      "concept": "salt",
+      "terms": [
+        "salt",
+        "ጨው"
+      ],
+      "blockLatin": [
+        "chew"
+      ]
+    },
+    {
+      "concept": "food",
+      "terms": [
+        "food",
+        "groceries",
+        "grocery",
+        "ምግብ",
+        "migib"
+      ]
+    },
+    {
+      "concept": "phone",
+      "terms": [
+        "phone",
+        "phones",
+        "smartphone",
+        "mobile",
+        "cellphone",
+        "ስልክ",
+        "silk",
+        "silki",
+        "ሞባይል",
+        "mobayl"
+      ]
+    },
+    {
+      "concept": "computer",
+      "terms": [
+        "computer",
+        "laptop",
+        "notebook",
+        "pc",
+        "ኮምፒውተር",
+        "kompiyuter",
+        "ላፕቶፕ"
+      ]
+    },
+    {
+      "concept": "television",
+      "terms": [
+        "television",
+        "tv",
+        "ቴሌቪዥን",
+        "televizhn"
+      ]
+    },
+    {
+      "concept": "headphones",
+      "terms": [
+        "headphones",
+        "earphones",
+        "earbuds",
+        "headset",
+        "ማዳመጫ",
+        "madamecha",
+        "ጆሮ ማዳመጫ"
+      ]
+    },
+    {
+      "concept": "charger",
+      "terms": [
+        "charger",
+        "adapter",
+        "cable",
+        "ቻርጀር",
+        "charjer"
+      ]
+    },
+    {
+      "concept": "electronics",
+      "terms": [
+        "electronics",
+        "electronic",
+        "gadgets",
+        "ኤሌክትሮኒክስ",
+        "elektroniks"
+      ]
+    },
+    {
+      "concept": "light",
+      "terms": [
+        "light",
+        "lamp",
+        "bulb",
+        "መብራት",
+        "mebrat"
+      ]
+    },
+    {
+      "concept": "bed",
+      "terms": [
+        "bed",
+        "beds",
+        "አልጋ",
+        "alga"
+      ]
+    },
+    {
+      "concept": "mattress",
+      "terms": [
+        "mattress",
+        "ፍራሽ",
+        "frash",
+        "firash"
+      ]
+    },
+    {
+      "concept": "blanket",
+      "terms": [
+        "blanket",
+        "bedsheet",
+        "duvet",
+        "ብርድ ልብስ",
+        "bird libs",
+        "ብርድልብስ"
+      ]
+    },
+    {
+      "concept": "chair",
+      "terms": [
+        "chair",
+        "chairs",
+        "stool",
+        "ወንበር",
+        "wenber",
+        "wember"
+      ]
+    },
+    {
+      "concept": "table",
+      "terms": [
+        "table",
+        "desk",
+        "ጠረጴዛ",
+        "terepeza",
+        "tarapeza"
+      ]
+    },
+    {
+      "concept": "furniture",
+      "terms": [
+        "furniture",
+        "sofa",
+        "couch",
+        "የቤት እቃ",
+        "yebet eka",
+        "ሶፋ"
+      ]
+    },
+    {
+      "concept": "basket",
+      "terms": [
+        "basket",
+        "mesob",
+        "መሶብ",
+        "ቅርጫት",
+        "kirchat",
+        "kirchit"
+      ]
+    },
+    {
+      "concept": "pot",
+      "terms": [
+        "pot",
+        "pan",
+        "cookware",
+        "ድስት",
+        "dist"
+      ]
+    },
+    {
+      "concept": "kitchen",
+      "terms": [
+        "kitchen",
+        "ኩሽና",
+        "kushina",
+        "maed bet",
+        "ማድቤት"
+      ]
+    },
+    {
+      "concept": "perfume",
+      "terms": [
+        "perfume",
+        "fragrance",
+        "cologne",
+        "ሽቶ",
+        "shito",
+        "shitto"
+      ]
+    },
+    {
+      "concept": "soap",
+      "terms": [
+        "soap",
+        "detergent",
+        "ሳሙና",
+        "samuna",
+        "samunna"
+      ]
+    },
+    {
+      "concept": "lotion",
+      "terms": [
+        "lotion",
+        "cream",
+        "moisturizer",
+        "ቅባት",
+        "kibat",
+        "qibat"
+      ]
+    },
+    {
+      "concept": "hair",
+      "terms": [
+        "hair",
+        "wig",
+        "extensions",
+        "ፀጉር",
+        "tsegur",
+        "segur",
+        "tsguar"
+      ]
+    },
+    {
+      "concept": "beauty",
+      "terms": [
+        "beauty",
+        "cosmetics",
+        "makeup",
+        "skincare",
+        "ውበት",
+        "wubet",
+        "mekwakwal"
+      ]
+    },
+    {
+      "concept": "book",
+      "terms": [
+        "book",
+        "books",
+        "novel",
+        "መጽሐፍ",
+        "metsihaf",
+        "metshaf",
+        "mesehaf"
+      ]
+    },
+    {
+      "concept": "pen",
+      "terms": [
+        "pen",
+        "pens",
+        "እስክሪብቶ",
+        "eskribto",
+        "isikiribito"
+      ]
+    },
+    {
+      "concept": "toy",
+      "terms": [
+        "toy",
+        "toys",
+        "game",
+        "መጫወቻ",
+        "mechawecha",
+        "ashangulit"
+      ]
+    },
+    {
+      "concept": "children",
+      "terms": [
+        "kids",
+        "children",
+        "child",
+        "baby",
+        "ልጆች",
+        "lijoch",
+        "ህፃን",
+        "hitsan",
+        "ጨቅላ"
+      ]
+    },
+    {
+      "concept": "ball",
+      "terms": [
+        "ball",
+        "football",
+        "soccer",
+        "ኳስ",
+        "kuas",
+        "kwas"
+      ]
+    },
+    {
+      "concept": "sport",
+      "terms": [
+        "sport",
+        "sports",
+        "fitness",
+        "gym",
+        "ስፖርት",
+        "isport"
+      ]
+    },
+    {
+      "concept": "bicycle",
+      "terms": [
+        "bicycle",
+        "bike",
+        "cycle",
+        "ብስክሌት",
+        "bisiklet",
+        "biskilet"
+      ]
+    },
+    {
+      "concept": "car",
+      "terms": [
+        "car",
+        "vehicle",
+        "auto",
+        "መኪና",
+        "mekina",
+        "makina"
+      ]
+    },
+    {
+      "concept": "women",
+      "terms": [
+        "women",
+        "woman",
+        "ladies",
+        "female",
+        "ሴት",
+        "ሴቶች",
+        "setoch"
+      ],
+      "blockLatin": [
+        "set"
+      ]
+    },
+    {
+      "concept": "men",
+      "terms": [
+        "men",
+        "man",
+        "male",
+        "gents",
+        "ወንድ",
+        "wend",
+        "ወንዶች",
+        "wendoch"
+      ],
+      "blockLatin": [
+        "wend"
+      ]
+    }
+  ]
+}

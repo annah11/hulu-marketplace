@@ -44,8 +44,8 @@ npm run dev --workspace bot
 Configure `packages/database/.env` from `.env.example`, then run:
 
 ```sh
-npm run generate --workspace @repo/database
-npm run migrate:dev --workspace @repo/database
+npm run generate --workspace @mnalesh/database
+npm run migrate:dev --workspace @mnalesh/database
 ```
 
 ## Quality Checks

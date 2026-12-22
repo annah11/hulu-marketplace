@@ -1,28 +1,47 @@
 {
-  "name": "web",
-  "version": "0.1.0",
+  "name": "@mnalesh/web",
+  "version": "1.0.0",
   "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev --port 3000",
     "build": "next build",
-    "start": "next start",
+    "start": "next start --port 3000",
     "lint": "eslint --max-warnings 0",
-    "check-types": "next typegen && tsc --noEmit"
+    "check-types": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@repo/ui": "*",
+    "@hookform/resolvers": "^5.2.2",
+    "@mnalesh/validators": "*",
+    "@tanstack/react-query": "^5.90.7",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.553.0",
     "next": "16.1.5",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.66.0",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.4.0",
+    "zod": "^4.1.12"
   },
   "devDependencies": {
-    "@repo/eslint-config": "*",
-    "@repo/typescript-config": "*",
+    "@mnalesh/eslint-config": "*",
+    "@mnalesh/typescript-config": "*",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "^4.1.17",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.15.3",
-    "@types/react": "19.2.2",
-    "@types/react-dom": "19.2.2",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.1.0",
     "eslint": "^9.39.1",
-    "typescript": "5.9.2"
+    "jsdom": "^27.1.0",
+    "tailwindcss": "^4.1.17",
+    "typescript": "5.9.2",
+    "vitest": "^4.0.8"
   }
 }

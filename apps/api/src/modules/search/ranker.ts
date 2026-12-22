@@ -209,6 +209,8 @@ export function candidateTerms(query: AnalysedQuery): string[] {
         if (et.key.length >= 2) terms.add(et.key);
         if (et.isEthiopic) terms.add(et.raw);
       });
+      // Multi-word synonyms ("roasted barley") must be retrievable as phrases too.
+      exp.phrases.forEach((p) => terms.add(p));
     }
   });
   for (const exp of query.phraseExpansions) exp.tokens.forEach((et) => et.key.length >= 2 && terms.add(et.key));

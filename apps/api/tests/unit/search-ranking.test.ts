@@ -178,3 +178,10 @@ describe("indexer", () => {
     expect(terms).toEqual(expect.arrayContaining(["chama", "shoe", "ጫማ"]));
   });
 });
+
+describe("candidate retrieval terms", () => {
+  it("include multi-word synonyms so phrase-only matches are fetched from the database", () => {
+    const custom = createDictionary([{ concept: "kolo", terms: ["kolo", "ቆሎ", "roasted barley"] }]);
+    expect(candidateTerms(analyzeQuery("ቆሎ", custom))).toContain("roasted barley");
+  });
+});

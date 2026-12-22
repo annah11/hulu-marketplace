@@ -1,0 +1,12 @@
+{
+  "name": "mnalesh-api-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node apps/api/dist/main.js",
+    "migrate:deploy": "prisma migrate deploy --schema packages/database/prisma/schema.prisma",
+    "migrate:status": "prisma migrate status --schema packages/database/prisma/schema.prisma",
+    "seed": "node apps/api/dist/database/seed.js",
+    "reindex": "node apps/api/dist/database/reindex.js"
+  }
+}

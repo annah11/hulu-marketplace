@@ -1,11 +1,18 @@
+// Mnalesh database schema (PostgreSQL 15+).
+// Money is stored as integer minor units (santim, 1 ETB = 100 santim) — `*Cents` columns.
+// Extensions (pg_trgm) and CHECK constraints are created in migration SQL; see docs/DATABASE_DESIGN.md.
+
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_DATABASE_URL")
 }
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
 
 enum UserRole {
   BUYER
@@ -13,22 +20,481 @@ enum UserRole {
   ADMIN
 }
 
-model User {
-  id        String    @id @default(cuid())
-  email     String    @unique
-  role      UserRole  @default(BUYER)
-  listings  Listing[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
 }
 
-model Listing {
+enum Language {
+  EN
+  AM
+}
+
+enum SellerStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum FulfillmentStatus {
+  PENDING
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentProvider {
+  CHAPA
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentEventSource {
+  INITIALIZE
+  WEBHOOK
+  CALLBACK
+  VERIFY
+  REFUND
+  EXPIRY
+}
+
+enum StockMovementReason {
+  INITIAL
+  MANUAL_ADJUSTMENT
+  ORDER_RESERVED
+  ORDER_RELEASED
+}
+
+// ─── Identity ───────────────────────────────────────────────────────────────
+
+model User {
+  id                String     @id @default(cuid())
+  email             String     @unique
+  passwordHash      String
+  name              String
+  phone             String?
+  telegramUsername  String?
+  preferredLanguage Language   @default(EN)
+  avatarUrl         String?
+  role              UserRole   @default(BUYER)
+  status            UserStatus @default(ACTIVE)
+  lastLoginAt       DateTime?
+  createdAt         DateTime   @default(now())
+  updatedAt         DateTime   @updatedAt
+
+  refreshTokens RefreshToken[]
+  addresses     Address[]
+  sellerProfile SellerProfile?
+  cart          Cart?
+  wishlistItems WishlistItem[]
+  orders        Order[]
+  reviews       Review[]
+  auditLogs     AuditLog[]
+
+  @@index([role])
+  @@index([createdAt])
+}
+
+model RefreshToken {
+  id           String    @id @default(cuid())
+  userId       String
+  /// SHA-256 of the opaque token; the raw token is never stored.
+  tokenHash    String    @unique
+  /// All tokens descended from one login share a family; reuse of a rotated token revokes the family.
+  familyId     String
+  expiresAt    DateTime
+  revokedAt    DateTime?
+  replacedById String?
+  userAgent    String?
+  ipAddress    String?
+  createdAt    DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String?
+  fullName  String
+  phone     String
+  city      String
+  subCity   String?
+  line1     String
+  notes     String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─── Sellers ────────────────────────────────────────────────────────────────
+
+model SellerProfile {
+  id                String       @id @default(cuid())
+  userId            String       @unique
+  shopName          String
+  slug              String       @unique
+  description       String?
+  phone             String
+  city              String
+  address           String?
+  tinNumber         String?
+  telegramChannel   String?
+  bankName          String?
+  bankAccountName   String?
+  bankAccountNumber String?
+  logoUrl           String?
+  status            SellerStatus @default(PENDING)
+  reviewNote        String?
+  approvedAt        DateTime?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products   Product[]
+  orderItems OrderItem[]
+
+  @@index([status])
+}
+
+// ─── Catalogue ──────────────────────────────────────────────────────────────
+
+model Category {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  nameEn        String
+  nameAm        String
+  descriptionEn String?
+  descriptionAm String?
+  icon          String?
+  /// Extra search vocabulary (English, Amharic, transliterated) for category matching.
+  aliases       String[] @default([])
+  parentId      String?
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@index([parentId])
+  @@index([isActive, sortOrder])
+}
+
+model Product {
+  id                   String        @id @default(cuid())
+  sellerId             String
+  categoryId           String
+  slug                 String        @unique
+  name                 String
+  nameAm               String?
+  description          String
+  descriptionAm        String?
+  priceCents           Int
+  compareAtPriceCents  Int?
+  currency             String        @default("ETB")
+  stock                Int           @default(0)
+  sku                  String?
+  status               ProductStatus @default(ACTIVE)
+  /// Seller-supplied search keywords (any language).
+  keywords             String[]      @default([])
+  /// Alternative spellings / transliterations supplied by the seller or admin.
+  searchAliases        String[]      @default([])
+  /// Derived by the search indexer: normalised + transliterated text of all searchable fields.
+  normalizedSearchText String        @default("")
+  ratingAverage        Float         @default(0)
+  ratingCount          Int           @default(0)
+  salesCount           Int           @default(0)
+  /// Set by an admin when a product is removed by moderation.
+  moderationNote       String?
+  deletedAt            DateTime?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  seller         SellerProfile   @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images         ProductImage[]
+  cartItems      CartItem[]
+  wishlistItems  WishlistItem[]
+  orderItems     OrderItem[]
+  reviews        Review[]
+  stockMovements StockMovement[]
+
+  @@index([status, deletedAt, categoryId])
+  @@index([sellerId, status])
+  @@index([priceCents])
+  @@index([createdAt])
+  @@index([normalizedSearchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "product_search_trgm_idx")
+}
+
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  url        String
+  /// Driver-specific object key used for deletion.
+  storageKey String
+  alt        String?
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model StockMovement {
+  id            String              @id @default(cuid())
+  productId     String
+  delta         Int
+  quantityAfter Int
+  reason        StockMovementReason
+  orderId       String?
+  actorId       String?
+  note          String?
+  createdAt     DateTime            @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, createdAt])
+}
+
+// ─── Shopping ───────────────────────────────────────────────────────────────
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  items     CartItem[]
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model CartItem {
+  id        String   @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+// ─── Orders & payments ──────────────────────────────────────────────────────
+
+model Order {
+  id               String      @id @default(cuid())
+  orderNumber      String      @unique
+  buyerId          String
+  status           OrderStatus @default(PENDING_PAYMENT)
+  subtotalCents    Int
+  deliveryFeeCents Int         @default(0)
+  totalCents       Int
+  currency         String      @default("ETB")
+  shippingFullName String
+  shippingPhone    String
+  shippingCity     String
+  shippingSubCity  String?
+  shippingLine1    String
+  shippingNotes    String?
+  buyerNote        String?
+  /// Unpaid orders past this instant are cancelled and their stock released.
+  paymentDueAt     DateTime?
+  paidAt           DateTime?
+  deliveredAt      DateTime?
+  cancelledAt      DateTime?
+  cancelReason     String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+
+  buyer    User        @relation(fields: [buyerId], references: [id], onDelete: Restrict)
+  items    OrderItem[]
+  payments Payment[]
+
+  @@index([buyerId, createdAt])
+  @@index([status, paymentDueAt])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id                String            @id @default(cuid())
+  orderId           String
+  productId         String
+  sellerId          String
+  productName       String
+  productNameAm     String?
+  imageUrl          String?
+  unitPriceCents    Int
+  quantity          Int
+  lineTotalCents    Int
+  fulfillmentStatus FulfillmentStatus @default(PENDING)
+  trackingNote      String?
+  shippedAt         DateTime?
+  deliveredAt       DateTime?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  order   Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  seller  SellerProfile @relation(fields: [sellerId], references: [id], onDelete: Restrict)
+  review  Review?
+
+  @@index([orderId])
+  @@index([sellerId, fulfillmentStatus])
+  @@index([productId])
+}
+
+model Payment {
+  id                String          @id @default(cuid())
+  orderId           String
+  provider          PaymentProvider @default(CHAPA)
+  /// Our unique transaction reference sent to Chapa as tx_ref.
+  txRef             String          @unique
+  amountCents       Int
+  currency          String          @default("ETB")
+  status            PaymentStatus   @default(PENDING)
+  checkoutUrl       String?
+  /// Chapa's own reference (data.reference) once known.
+  providerReference String?
+  method            String?
+  failureReason     String?
+  verifiedAt        DateTime?
+  refundedAt        DateTime?
+  refundReference   String?
+  /// Cumulative amount refunded through Chapa (partial refunds supported).
+  refundedCents     Int             @default(0)
+  /// Set when money was received that must be returned (paid after the order was cancelled/expired,
+  /// duplicate payment for an already-paid order, or items cancelled after payment).
+  requiresRefund    Boolean         @default(false)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  order  Order          @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  events PaymentEvent[]
+
+  @@index([orderId, status])
+  @@index([status, createdAt])
+  @@index([requiresRefund])
+}
+
+model PaymentEvent {
+  id             String             @id @default(cuid())
+  paymentId      String?
+  txRef          String?
+  source         PaymentEventSource
+  eventType      String?
+  signatureValid Boolean?
+  /// Hash of the raw delivery; repeated webhook deliveries collapse onto one row.
+  dedupeKey      String?            @unique
+  payload        Json
+  outcome        String?
+  createdAt      DateTime           @default(now())
+
+  payment Payment? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+
+  @@index([txRef])
+  @@index([createdAt])
+}
+
+model Review {
   id          String   @id @default(cuid())
-  title       String
-  description String
-  priceCents  Int
-  sellerId    String
-  seller      User     @relation(fields: [sellerId], references: [id], onDelete: Cascade)
+  productId   String
+  userId      String
+  orderItemId String   @unique
+  rating      Int
+  comment     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  product   Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, userId])
+  @@index([productId, createdAt])
+}
+
+// ─── Search & platform ──────────────────────────────────────────────────────
+
+/// Admin-managed search vocabulary, merged with the built-in dictionary at runtime.
+model SearchSynonym {
+  id        String   @id @default(cuid())
+  /// Canonical concept key, e.g. "shoe".
+  term      String   @unique
+  /// Equivalent words in any script: ["chama", "ጫማ", "sneaker"].
+  synonyms  String[]
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PlatformSetting {
+  key         String   @id
+  value       Json
+  updatedById String?
+  updatedAt   DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }

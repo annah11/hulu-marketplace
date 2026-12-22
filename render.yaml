@@ -1,0 +1,78 @@
+# Render Blueprint for the Mnalesh API (Docker) and its order-expiry cron job.
+# The database is managed Postgres (Neon recommended); paste its URLs into the dashboard.
+# Values marked `sync: false` are secrets you enter in Render; none are stored here.
+# See docs/DEPLOYMENT_PLAN.md before using this file.
+services:
+  - type: web
+    name: mnalesh-api
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/ready
+    preDeployCommand: npm run migrate:deploy
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "1"
+      - key: LOG_LEVEL
+        value: info
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_DATABASE_URL
+        sync: false
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: WEB_APP_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        sync: false
+      - key: CHAPA_SECRET_KEY
+        sync: false
+      - key: CHAPA_WEBHOOK_SECRET
+        sync: false
+      - key: STORAGE_DRIVER
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_STORAGE_BUCKET
+        value: product-images
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        value: Mnalesh <no-reply@mnalesh.et>
+
+  # Expires unpaid orders and releases reserved stock every 10 minutes.
+  - type: cron
+    name: mnalesh-expire-orders
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    schedule: "*/10 * * * *"
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    dockerCommand: >-
+      node -e "fetch(process.env.API_PUBLIC_URL + '/api/v1/internal/cron/expire-orders',
+      {method:'POST',headers:{authorization:'Bearer ' + process.env.CRON_SECRET}})
+      .then(async r=>{console.log(r.status, await r.text()); process.exit(r.ok?0:1)})
+      .catch(e=>{console.error(e); process.exit(1)})"
+    envVars:
+      - key: API_PUBLIC_URL
+        sync: false
+      - key: CRON_SECRET
+        sync: false

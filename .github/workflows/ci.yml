@@ -1,0 +1,87 @@
+# Continuous integration for the Mnalesh monorepo.
+# Every value below is a throwaway CI credential for an ephemeral database; no real secrets are used.
+name: CI
+
+on:
+  push:
+    branches: [main, mnalesh]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgresql://mnalesh:ci_password@localhost:5432/mnalesh_test?schema=public
+  DIRECT_DATABASE_URL: postgresql://mnalesh:ci_password@localhost:5432/mnalesh_test?schema=public
+  TEST_DATABASE_URL: postgresql://mnalesh:ci_password@localhost:5432/mnalesh_test?schema=public
+  E2E_DATABASE_URL: postgresql://mnalesh:ci_password@localhost:5432/mnalesh_e2e?schema=public
+  JWT_ACCESS_SECRET: ci-access-secret-ci-access-secret-ci-0001
+  JWT_REFRESH_SECRET: ci-refresh-secret-ci-refresh-secret-ci-01
+  NEXT_PUBLIC_API_URL: http://localhost:4100
+  NEXT_PUBLIC_SITE_URL: http://localhost:3100
+  TURBO_TELEMETRY_DISABLED: 1
+
+jobs:
+  verify:
+    name: Lint, types, tests, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: mnalesh
+          POSTGRES_PASSWORD: ci_password
+          POSTGRES_DB: mnalesh_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U mnalesh -d mnalesh_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dependency audit (fail on critical)
+        run: npm audit --audit-level=critical --omit=dev
+      - name: Create E2E database
+        run: psql "postgresql://mnalesh:ci_password@localhost:5432/mnalesh_test" -c "CREATE DATABASE mnalesh_e2e"
+      - name: Apply migrations to the test database
+        run: npx prisma migrate deploy --schema packages/database/prisma/schema.prisma
+      - run: npm run lint
+      - run: npm run check-types
+      - run: npm test
+      - run: npm run build
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: apps/web
+      - name: End-to-end tests (test-only Chapa stub)
+        run: npm run test:e2e
+        env:
+          CI: "1"
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/web/playwright-report
+          retention-days: 7
+
+  docker:
+    name: API image builds
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          tags: mnalesh-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
